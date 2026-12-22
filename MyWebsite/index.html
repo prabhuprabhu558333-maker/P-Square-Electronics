@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" id="themeColorMeta" content="#101827">
+<title>P Square Electronics | Smart Tech, Better Living</title>
+<link rel="icon" type="image/png" href="Logo.jpg">
+<link rel="shortcut icon" type="image/png" href="Logo.jpg">
+<link rel="apple-touch-icon" href="Logo.jpg">
+<link rel="stylesheet" href="style-v6.css">
+</head>
+<body>
+<!-- Subtle Ambient Background Blurs -->
+<div class="bg-blurs" aria-hidden="true">
+  <span class="blur-orb blur-orb-1"></span>
+  <span class="blur-orb blur-orb-2"></span>
+  <span cLogo.jpgass="blur-orb blur-orb-3"></span>
+</div>
+
+<div class="topbar">⚡ Your one-stop destination for everyday electronics · Order directly on WhatsApp</div>
+
+<header>
+  <nav class="nav">
+    <a class="brand" href="#home" onclick="switchView('shop')">
+      <div class="brandmark">P²</div>
+      <span>P SQUARE<small>ELECTRONICS</small></span>
+    </a>
+
+    <div class="links">
+      <a href="#home" onclick="switchView('shop')">Home</a>
+      <a href="#shop" onclick="switchView('shop')">Shop</a>
+      <a href="#why" onclick="switchView('shop')">Why us</a>
+      <a href="#contact" onclick="switchView('shop')">Contact</a>
+    </div>
+
+    <div class="nav-actions">
+      <button class="nav-tab-btn" id="adminTabBtn" type="button" onclick="toggleAdminView()" aria-pressed="false" title="Open Client Admin Panel">
+        <span class="tab-icon">⚙</span>
+        <span class="tab-label">Admin</span>
+      </button>
+
+      <button class="theme-btn" id="themeToggle" type="button" onclick="toggleTheme()" aria-label="Switch color theme" title="Toggle Light / Dark Theme">
+        <span id="themeIcon">☾</span>
+      </button>
+
+      <button class="cartbtn" type="button" onclick="toggleCart(true)">
+        <span>🛒</span><span class="cart-label"> Cart</span> <b id="cartCount">0</b>
+      </button>
+    </div>
+  </nav>
+</header>
+
+<!-- ================= STOREFRONT VIEW ================= -->
+<div id="shopView">
+  <section class="hero" id="home">
+    <div class="hero-blur hero-blur-a" aria-hidden="true"></div>
+    <div class="hero-blur hero-blur-b" aria-hidden="true"></div>
+    <div class="hero-inner">
+      <div>
+        <div class="eyebrow">Technology made simple</div>
+        <h1>Upgrade your world.<br><em>Power your life.</em></h1>
+        <p>Discover useful electronics and accessories at P Square Electronics. Browse our collection, add your favourites to the cart, and send your order straight to WhatsApp.</p>
+        <div class="actions">
+          <a class="primary" href="#shop">Explore products <span>→</span></a>
+          <a class="secondary" href="#contact">Get in touch</a>
+        </div>
+      </div>
+      <div class="hero-art">
+        <div class="orb"><div class="orb-inner">⌁</div></div>
+        <div class="float-tag tag1">✦ Smart choices</div>
+        <div class="float-tag tag2">⚡ Everyday tech</div>
+      </div>
+    </div>
+  </section>
+
+  <main>
+    <section id="shop">
+      <div class="section-head">
+        <div>
+          <div class="kicker">Our collection</div>
+          <h2>Find your tech essentials</h2>
+        </div>
+        <p>Choose a product and add it to your cart.</p>
+      </div>
+      <div class="toolbar">
+        <div class="search">
+          <input id="search" type="search" placeholder="Search products..." oninput="renderProducts()">
+        </div>
+        <div class="filters" id="filters"></div>
+      </div>
+      <div class="grid" id="products"></div>
+    </section>
+
+    <section class="benefits" id="why">
+      <div class="benefit">
+        <div class="benefit-icon">📱</div>
+        <div><strong>Easy ordering</strong><small>Place your order in a few taps.</small></div>
+      </div>
+      <div class="benefit">
+        <div class="benefit-icon">💬</div>
+        <div><strong>Direct WhatsApp support</strong><small>Talk to us about your order.</small></div>
+      </div>
+      <div class="benefit">
+        <div class="benefit-icon">✨</div>
+        <div><strong>Curated electronics</strong><small>Useful tech for everyday life.</small></div>
+      </div>
+    </section>
+
+    <section class="contact" id="contact">
+      <div>
+        <h2>Need help choosing?</h2>
+        <p>Message P Square Electronics and we'll be happy to help.</p>
+      </div>
+      <a id="contactWhatsApp" href="#" target="_blank" rel="noopener">Chat on WhatsApp ↗</a>
+    </section>
+  </main>
+</div>
+
+<!-- ================= CLIENT ADMIN VIEW ================= -->
+<section id="adminView" class="admin-view" hidden>
+  <div class="admin-container">
+    <div class="admin-header">
+      <div>
+        <div class="kicker">Client Management</div>
+        <h2>Client Admin Panel</h2>
+        <p>Add new products, upload images, update details, or remove items. Changes appear in the shop immediately.</p>
+      </div>
+      <div class="admin-header-actions">
+        <button type="button" class="btn-outline" onclick="resetCatalog()">↺ Reset Defaults</button>
+        <button type="button" class="btn-danger-outline" onclick="logoutAdmin()">🔒 Logout</button>
+        <button type="button" class="btn-solid" onclick="switchView('shop')">← Back to Shop</button>
+      </div>
+    </div>
+
+    <div class="admin-stats" id="adminStats"></div>
+
+    <div class="admin-layout">
+      <!-- Add / Edit Product Form -->
+      <div class="admin-card admin-form-card" id="adminFormCard">
+        <div class="admin-card-head">
+          <h3 id="formTitle">Add New Product</h3>
+          <span class="mode-badge" id="formModeBadge">New</span>
+        </div>
+
+        <form id="productForm" onsubmit="saveProduct(event)">
+          <input type="hidden" id="editProductId" value="">
+
+          <div class="form-group">
+            <label for="prodName">Product Name *</label>
+            <input type="text" id="prodName" placeholder="e.g. PAM8403 Amplifier Module" required>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="prodCode">Product Code / SKU *</label>
+              <input type="text" id="prodCode" placeholder="e.g. PL02" required>
+            </div>
+            <div class="form-group">
+              <label for="prodPrice">Price (₹) *</label>
+              <input type="number" id="prodPrice" min="0" step="1" placeholder="e.g. 250" required>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="prodCategory">Category *</label>
+              <input type="text" id="prodCategory" list="categorySuggestions" placeholder="e.g. Audio Related" required>
+              <datalist id="categorySuggestions"></datalist>
+            </div>
+            <div class="form-group">
+              <label for="prodStock">Availability</label>
+              <select id="prodStock">
+                <option value="true">Available (In Stock)</option>
+                <option value="false">Out of stock</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="prodEmoji">Fallback Icon (Emoji)</label>
+              <input type="text" id="prodEmoji" maxlength="4" placeholder="📦">
+            </div>
+            <div class="form-group">
+              <label for="prodTag">Status Badge Text</label>
+              <input type="text" id="prodTag" placeholder="Auto (Available / Out of stock)">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="prodDetails">Product Details *</label>
+            <textarea id="prodDetails" rows="3" placeholder="Short specifications, voltage, features..." required></textarea>
+          </div>
+
+          <div class="form-group">
+            <label>Product Image Upload</label>
+            <div class="upload-zone" id="uploadZone" onclick="document.getElementById('prodImageFile').click()">
+              <input type="file" id="prodImageFile" accept="image/*" hidden onchange="handleImageUpload(event)">
+              <div class="upload-placeholder" id="uploadPlaceholder">
+                <span class="upload-icon">⬆</span>
+                <strong>Click or drag image to upload</strong>
+                <small>PNG, JPG, WEBP · Auto-optimized for fast loading</small>
+              </div>
+              <div class="upload-preview-wrap" id="uploadPreviewWrap" hidden>
+                <img id="uploadPreviewImg" src="" alt="Selected product preview">
+                <div class="upload-preview-actions">
+                  <button type="button" class="btn-outline btn-sm" onclick="event.stopPropagation();document.getElementById('prodImageFile').click()">Change</button>
+                  <button type="button" class="btn-danger-outline btn-sm" onclick="event.stopPropagation();clearUploadedImage()">Remove</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn-solid full-btn" id="submitProductBtn">＋ Add Product to Shop</button>
+            <button type="button" class="btn-outline full-btn" id="cancelEditBtn" onclick="resetForm()" hidden>Cancel Edit</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Product Inventory List -->
+      <div class="admin-card admin-list-card">
+        <div class="admin-card-head">
+          <h3>Manage Catalog (<span id="adminCount">0</span>)</h3>
+          <div class="admin-search-wrap">
+            <input type="search" id="adminSearch" placeholder="Filter catalog..." oninput="renderAdminList()">
+          </div>
+        </div>
+        <div class="admin-list" id="adminProductList"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="foot">
+    <div><strong>P Square Electronics</strong><br><small>Smart tech. Better living.</small></div>
+    <div>© <span id="year"></span> P Square Electronics. All rights reserved.</div>
+  </div>
+</footer>
+
+<!-- Shopping Cart Drawer -->
+<div class="cart-panel" id="cartPanel" onclick="if(event.target===this)toggleCart(false)">
+  <div class="drawer">
+    <div class="drawer-head">
+      <h2>Your shopping cart</h2>
+      <button class="close" type="button" onclick="toggleCart(false)" aria-label="Close cart">✕</button>
+    </div>
+    <div class="cart-items" id="cartItems"></div>
+    <div class="cart-bottom">
+      <div class="total"><span>Total</span><span id="cartTotal">₹0</span></div>
+      <button class="checkout" id="checkout" type="button" onclick="checkout()" disabled>Order via WhatsApp ↗</button>
+      <p class="hint">Your order details will open in WhatsApp for confirmation.</p>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Notification -->
+<div class="toast" id="toast"></div>
+
+<!-- Product Image Preview Lightbox -->
+<div class="image-preview" id="imagePreview" role="dialog" aria-modal="true" aria-label="Product image preview" onclick="if(event.target===this)closeImagePreview()">
+  <div class="preview-box">
+    <button class="preview-close" type="button" onclick="closeImagePreview()" aria-label="Close image preview">✕</button>
+    <img id="previewImage" src="" alt="Product preview">
+    <div class="preview-emoji" id="previewEmoji" hidden></div>
+    <div class="preview-caption" id="previewCaption"></div>
+    <div class="preview-tip">Click outside the image or press Esc to close</div>
+  </div>
+</div>
+
+<!-- Admin Login Modal -->
+<div class="auth-modal" id="adminAuthModal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle" onclick="if(event.target===this)closeAdminLogin()">
+  <div class="auth-card" id="authCard">
+    <button class="auth-close" type="button" onclick="closeAdminLogin()" aria-label="Close login">✕</button>
+    <div class="auth-badge">🔒 Client Admin Access</div>
+    <h2 id="authModalTitle">Sign in to Admin Panel</h2>
+    <p class="auth-sub">Enter your admin credentials to manage products and images.</p>
+
+    <form id="adminLoginForm" onsubmit="submitAdminLogin(event)">
+      <div class="form-group">
+        <label for="adminUserId">User ID</label>
+        <input type="text" id="adminUserId" value="svpcreations@webdeva" autocomplete="username" required>
+      </div>
+
+      <div class="form-group">
+        <label for="adminPassword">Password</label>
+        <div class="password-wrap">
+          <input type="password" id="adminPassword" placeholder="Enter password" autocomplete="current-password" required>
+          <button type="button" class="pw-toggle" id="pwToggleBtn" onclick="togglePasswordVisibility()" aria-label="Show or hide password" title="Show / Hide password">👁</button>
+        </div>
+      </div>
+
+      <div class="auth-error" id="authError" hidden>Invalid User ID or Password. Please try again.</div>
+
+      <div class="auth-actions">
+        <button type="submit" class="btn-solid full-btn">Unlock Admin Panel →</button>
+        <button type="button" class="btn-outline full-btn" onclick="closeAdminLogin()">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+// IMPORTANT: Replace this with your WhatsApp number including country code, digits only.
+// Example for India: 919876543210 (do not add +, spaces, or hyphens).
+const WHATSAPP_NUMBER = "916383069345";
+const STORAGE_KEY = "psquare_products_v1";
+const THEME_KEY = "psquare_theme_v1";
+const ADMIN_AUTH_KEY = "psquare_admin_auth_v1";
+const ADMIN_USER_ID = "svpcreations@webdeva";
+const ADMIN_PASSWORD = "devadeepak";
+
+const defaultProducts = [
+  {id:1,name:"Digital Power Audio Player",code:"PL01",category:"Audio Related",price:430,emoji:"🎛️",tag:"Out of stock",stock:false,details:"12V supply · 2 × 40W output",image:"PL01",imageData:""},
+  {id:2,name:"P6 MP3 Front Panel",code:"6061",category:"Audio Related",price:125,emoji:"🎵",tag:"Out of stock",stock:false,details:"MP3 audio player front panel",image:"P6_MP3",imageData:""},
+  {id:4,name:"PAM8403 Red",code:"6009",category:"Audio Related",price:40,emoji:"🔴",tag:"Available",stock:true,details:"PAM8403 red amplifier module",image:"PAM8403_RED",imageData:""},
+  {id:5,name:"TG113 Bluetooth Dual IC",code:"6003",category:"Audio Related",price:95,emoji:"🔧",tag:"Available",stock:true,details:"Bluetooth audio module · Dual IC",image:"TG113",imageData:""},
+  {id:6,name:"Bluetooth Audio Receiver PCB",code:"6001",category:"Audio Related",price:35,emoji:"📶",tag:"Out of stock",stock:false,details:"Bluetooth audio receiver circuit board",image:"BLUETOOTH_PCB",imageData:""}
+];
+
+let productsData = loadProducts();
+let cart = [];
+let activeCategory = "All";
+let currentView = "shop";
+let pendingImageData = "";
+let pendingLegacyImage = "";
+
+const money = n => "₹" + Number(n || 0).toLocaleString("en-IN");
+
+function escapeHtml(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function loadProducts() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) return parsed;
+    }
+  } catch (e) {
+    console.warn("Could not load saved products:", e);
+  }
+  return defaultProducts.map(p => ({ ...p }));
+}
+
+function persistProducts() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(productsData));
+    return true;
+  } catch (e) {
+    showToast("Storage limit reached. Try a smaller image.");
+    return false;
+  }
+}
+
+/* ================= THEME LOGIC (LIGHT / DARK) ================= */
+function initTheme() {
+  const saved = localStorage.getItem(THEME_KEY);
+  applyTheme(saved || "light", false);
+}
+
+function applyTheme(theme, save = true) {
+  document.documentElement.setAttribute("data-theme", theme);
+  document.getElementById("themeIcon").textContent = theme === "dark" ? "☀" : "☾";
+  const meta = document.getElementById("themeColorMeta");
+  if (meta) meta.setAttribute("content", theme === "dark" ? "#0b1220" : "#101827");
+  if (save) localStorage.setItem(THEME_KEY, theme);
+}
+
+function toggleTheme() {
+  const current = document.documentElement.getAttribute("data-theme") || "light";
+  const next = current === "dark" ? "light" : "dark";
+  applyTheme(next, true);
+  showToast(next === "dark" ? "Dark theme enabled" : "Light theme enabled");
+}
+
+/* ================= ADMIN AUTHENTICATION ================= */
+function isAdminLoggedIn() {
+  try {
+    return sessionStorage.getItem(ADMIN_AUTH_KEY) === "true";
+  } catch (e) {
+    return window.__adminAuthed === true;
+  }
+}
+
+function setAdminLoggedIn(state) {
+  window.__adminAuthed = state;
+  try {
+    if (state) sessionStorage.setItem(ADMIN_AUTH_KEY, "true");
+    else sessionStorage.removeItem(ADMIN_AUTH_KEY);
+  } catch (e) {}
+}
+
+function openAdminLogin() {
+  const modal = document.getElementById("adminAuthModal");
+  const userInput = document.getElementById("adminUserId");
+  const passInput = document.getElementById("adminPassword");
+  const errBox = document.getElementById("authError");
+
+  userInput.value = ADMIN_USER_ID;
+  passInput.value = "";
+  passInput.type = "password";
+  document.getElementById("pwToggleBtn").textContent = "👁";
+  errBox.hidden = true;
+
+  modal.classList.add("open");
+  document.body.classList.add("preview-open");
+  setTimeout(() => passInput.focus(), 60);
+}
+
+function closeAdminLogin() {
+  document.getElementById("adminAuthModal").classList.remove("open");
+  document.body.classList.remove("preview-open");
+}
+
+function togglePasswordVisibility() {
+  const passInput = document.getElementById("adminPassword");
+  const btn = document.getElementById("pwToggleBtn");
+  const isHidden = passInput.type === "password";
+  passInput.type = isHidden ? "text" : "password";
+  btn.textContent = isHidden ? "🙈" : "👁";
+}
+
+function submitAdminLogin(event) {
+  event.preventDefault();
+  const userId = document.getElementById("adminUserId").value.trim();
+  const password = document.getElementById("adminPassword").value;
+  const errBox = document.getElementById("authError");
+  const card = document.getElementById("authCard");
+
+  if (userId === ADMIN_USER_ID && password === ADMIN_PASSWORD) {
+    setAdminLoggedIn(true);
+    closeAdminLogin();
+    switchView("admin");
+    showToast("Admin access granted");
+  } else {
+    errBox.hidden = false;
+    card.classList.remove("shake");
+    void card.offsetWidth;
+    card.classList.add("shake");
+    document.getElementById("adminPassword").value = "";
+    document.getElementById("adminPassword").focus();
+  }
+}
+
+function logoutAdmin() {
+  setAdminLoggedIn(false);
+  resetForm();
+  switchView("shop");
+  showToast("Logged out of Admin Panel");
+}
+
+/* ================= VIEW SWITCHING (SHOP / ADMIN) ================= */
+function switchView(view) {
+  if (view === "admin" && !isAdminLoggedIn()) {
+    openAdminLogin();
+    return;
+  }
+
+  currentView = view;
+  const shopView = document.getElementById("shopView");
+  const adminView = document.getElementById("adminView");
+  const adminBtn = document.getElementById("adminTabBtn");
+
+  if (view === "admin") {
+    shopView.hidden = true;
+    adminView.hidden = false;
+    adminBtn.classList.add("active");
+    adminBtn.setAttribute("aria-pressed", "true");
+    renderAdminStats();
+    renderAdminList();
+    updateCategorySuggestions();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  } else {
+    adminView.hidden = true;
+    shopView.hidden = false;
+    adminBtn.classList.remove("active");
+    adminBtn.setAttribute("aria-pressed", "false");
+    renderFilters();
+    renderProducts();
+  }
+}
+
+function toggleAdminView() {
+  if (currentView === "admin") {
+    switchView("shop");
+  } else if (isAdminLoggedIn()) {
+    switchView("admin");
+  } else {
+    openAdminLogin();
+  }
+}
+
+/* ================= SHOP RENDERING ================= */
+function categories() {
+  return ["All", ...new Set(productsData.map(p => p.category).filter(Boolean))];
+}
+
+function renderFilters() {
+  const cats = categories();
+  if (!cats.includes(activeCategory)) activeCategory = "All";
+  document.getElementById("filters").innerHTML = cats.map(c =>
+    `<button type="button" class="filter ${c === activeCategory ? "active" : ""}" onclick="setCategory('${escapeHtml(c).replace(/&#39;/g, "\\'")}')">${escapeHtml(c)}</button>`
+  ).join("");
+}
+
+function setCategory(c) {
+  activeCategory = c;
+  renderFilters();
+  renderProducts();
+}
+
+function buildProductMediaHtml(p) {
+  const safeName = escapeHtml(p.name);
+  const safeEmoji = escapeHtml(p.emoji || "📦");
+  if (p.imageData) {
+    return `<img class="catalog-image" src="${p.imageData}" alt="${safeName}" title="Click to preview image" onclick="previewProductById(${p.id})">`;
+  }
+  if (p.image) {
+    const safeImg = escapeHtml(p.image);
+    return `
+      <img class="catalog-image" src="product_img/${safeImg}.jpg" data-base="product_img/${safeImg}" data-try="0" alt="${safeName}" title="Click to preview image" onclick="previewProductById(${p.id}, this)" onerror="tryNextImage(this)">
+      <span class="image-fallback" role="button" tabindex="0" title="Preview ${safeName}" onclick="previewProductById(${p.id})" onkeydown="if(event.key==='Enter'||event.key===' '){previewProductById(${p.id})}">${safeEmoji}</span>
+    `;
+  }
+  return `<span class="image-fallback" style="display:block" role="button" tabindex="0" title="Preview ${safeName}" onclick="previewProductById(${p.id})" onkeydown="if(event.key==='Enter'||event.key===' '){previewProductById(${p.id})}">${safeEmoji}</span>`;
+}
+
+function renderProducts() {
+  const q = document.getElementById("search").value.trim().toLowerCase();
+  const list = productsData.filter(p => {
+    const matchCat = activeCategory === "All" || p.category === activeCategory;
+    const hay = `${p.name} ${p.code} ${p.category} ${p.details}`.toLowerCase();
+    return matchCat && hay.includes(q);
+  });
+
+  document.getElementById("products").innerHTML = list.length
+    ? list.map(p => {
+        const badgeText = p.tag || (p.stock ? "Available" : "Out of stock");
+        return `
+          <article class="product">
+            <div class="product-img">
+              <span class="pill ${p.stock ? "in-stock" : "out-stock"}">${escapeHtml(badgeText)}</span>
+              ${buildProductMediaHtml(p)}
+            </div>
+            <div class="product-info">
+              <div class="category">${escapeHtml(p.category)} · Code: ${escapeHtml(p.code)}</div>
+              <h3>${escapeHtml(p.name)}</h3>
+              <div class="desc">${escapeHtml(p.details)}</div>
+              <div class="price-row">
+                <span class="price">${money(p.price)}</span>
+                <button type="button" class="add" ${p.stock ? `onclick="addToCart(${p.id})"` : "disabled"}>${p.stock ? "＋ Add" : "Out of stock"}</button>
+              </div>
+            </div>
+          </article>`;
+      }).join("")
+    : `<div class="empty">No products found. Try another search or add products in the Admin tab.</div>`;
+}
+
+function tryNextImage(img) {
+  const extensions = [".png", ".jpeg", ".webp"];
+  const index = Number(img.dataset.try || 0);
+  if (index < extensions.length) {
+    img.dataset.try = String(index + 1);
+    img.src = img.dataset.base + extensions[index];
+  } else {
+    img.style.display = "none";
+    if (img.nextElementSibling) img.nextElementSibling.style.display = "block";
+  }
+}
+
+/* ================= IMAGE PREVIEW LIGHTBOX ================= */
+function previewProductById(id, imgEl) {
+  const p = productsData.find(x => x.id === id);
+  if (!p) return;
+  const modal = document.getElementById("imagePreview");
+  const preview = document.getElementById("previewImage");
+  const fallback = document.getElementById("previewEmoji");
+
+  const src = p.imageData || (imgEl && imgEl.style.display !== "none" ? imgEl.src : "");
+  if (src) {
+    fallback.hidden = true;
+    preview.style.display = "block";
+    preview.src = src;
+    preview.alt = p.name;
+  } else {
+    preview.style.display = "none";
+    fallback.textContent = p.emoji || "📦";
+    fallback.hidden = false;
+  }
+  document.getElementById("previewCaption").textContent = `${p.name} · ${money(p.price)}`;
+  modal.classList.add("open");
+  document.body.classList.add("preview-open");
+}
+
+function closeImagePreview() {
+  document.getElementById("imagePreview").classList.remove("open");
+  document.body.classList.remove("preview-open");
+}
+
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") {
+    closeImagePreview();
+    closeAdminLogin();
+    toggleCart(false);
+  }
+});
+
+/* ================= CLIENT ADMIN LOGIC ================= */
+function renderAdminStats() {
+  const total = productsData.length;
+  const inStock = productsData.filter(p => p.stock).length;
+  const outStock = total - inStock;
+  const catCount = new Set(productsData.map(p => p.category).filter(Boolean)).size;
+
+  document.getElementById("adminStats").innerHTML = `
+    <div class="stat-box"><small>Total Products</small><strong>${total}</strong></div>
+    <div class="stat-box"><small>In Stock</small><strong>${inStock}</strong></div>
+    <div class="stat-box"><small>Out of Stock</small><strong>${outStock}</strong></div>
+    <div class="stat-box"><small>Categories</small><strong>${catCount}</strong></div>
+  `;
+}
+
+function updateCategorySuggestions() {
+  const cats = [...new Set(productsData.map(p => p.category).filter(Boolean))];
+  document.getElementById("categorySuggestions").innerHTML = cats.map(c => `<option value="${escapeHtml(c)}">`).join("");
+}
+
+function renderAdminList() {
+  const q = (document.getElementById("adminSearch")?.value || "").trim().toLowerCase();
+  const filtered = productsData.filter(p =>
+    `${p.name} ${p.code} ${p.category} ${p.details}`.toLowerCase().includes(q)
+  );
+  document.getElementById("adminCount").textContent = filtered.length;
+
+  const container = document.getElementById("adminProductList");
+  if (!filtered.length) {
+    container.innerHTML = `<div class="empty">No matching products. Add your first product using the form.</div>`;
+    return;
+  }
+
+  container.innerHTML = filtered.map(p => {
+    const thumbHtml = p.imageData
+      ? `<img src="${p.imageData}" alt="${escapeHtml(p.name)}">`
+      : p.image
+        ? `<img src="product_img/${escapeHtml(p.image)}.jpg" data-base="product_img/${escapeHtml(p.image)}" data-try="0" alt="${escapeHtml(p.name)}" onerror="tryNextImage(this)"><span class="admin-thumb-fallback" style="display:none">${escapeHtml(p.emoji || "📦")}</span>`
+        : `<span class="admin-thumb-fallback">${escapeHtml(p.emoji || "📦")}</span>`;
+
+    return `
+      <div class="admin-item">
+        <div class="admin-thumb" onclick="previewProductById(${p.id})" title="Preview image">
+          ${thumbHtml}
+        </div>
+        <div class="admin-item-body">
+          <div class="admin-item-top">
+            <strong>${escapeHtml(p.name)}</strong>
+            <span class="pill ${p.stock ? "in-stock" : "out-stock"}">${escapeHtml(p.tag || (p.stock ? "Available" : "Out of stock"))}</span>
+          </div>
+          <div class="admin-item-meta">${escapeHtml(p.category)} · Code: ${escapeHtml(p.code)} · <b>${money(p.price)}</b></div>
+          <div class="admin-item-desc">${escapeHtml(p.details)}</div>
+        </div>
+        <div class="admin-item-actions">
+          <button type="button" class="btn-outline btn-sm" onclick="startEditProduct(${p.id})">Edit</button>
+          <button type="button" class="btn-danger-outline btn-sm" onclick="deleteProduct(${p.id})">Delete</button>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function handleImageUpload(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  processImageFile(file);
+}
+
+function processImageFile(file) {
+  if (!file.type.startsWith("image/")) {
+    showToast("Please select a valid image file.");
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = e => {
+    const img = new Image();
+    img.onload = () => {
+      const maxDim = 640;
+      let { width, height } = img;
+      if (width > maxDim || height > maxDim) {
+        if (width > height) {
+          height = Math.round((height * maxDim) / width);
+          width = maxDim;
+        } else {
+          width = Math.round((width * maxDim) / height);
+          height = maxDim;
+        }
+      }
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(img, 0, 0, width, height);
+      const outputType = file.type === "image/png" ? "image/png" : "image/jpeg";
+      pendingImageData = canvas.toDataURL(outputType, 0.84);
+      pendingLegacyImage = "";
+      showUploadPreview(pendingImageData);
+    };
+    img.onerror = () => showToast("Could not read the selected image.");
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function showUploadPreview(src) {
+  document.getElementById("uploadPlaceholder").hidden = true;
+  document.getElementById("uploadPreviewWrap").hidden = false;
+  document.getElementById("uploadPreviewImg").src = src;
+}
+
+function clearUploadedImage() {
+  pendingImageData = "";
+  pendingLegacyImage = "";
+  document.getElementById("prodImageFile").value = "";
+  document.getElementById("uploadPreviewImg").src = "";
+  document.getElementById("uploadPreviewWrap").hidden = true;
+  document.getElementById("uploadPlaceholder").hidden = false;
+}
+
+// Drag & Drop support on Upload Zone
+(function initUploadDragDrop() {
+  const zone = document.getElementById("uploadZone");
+  if (!zone) return;
+  ["dragenter", "dragover"].forEach(ev => {
+    zone.addEventListener(ev, e => {
+      e.preventDefault();
+      zone.classList.add("drag-over");
+    });
+  });
+  ["dragleave", "drop"].forEach(ev => {
+    zone.addEventListener(ev, e => {
+      e.preventDefault();
+      zone.classList.remove("drag-over");
+    });
+  });
+  zone.addEventListener("drop", e => {
+    const file = e.dataTransfer.files && e.dataTransfer.files[0];
+    if (file) processImageFile(file);
+  });
+})();
+
+function saveProduct(event) {
+  event.preventDefault();
+  const editId = document.getElementById("editProductId").value;
+  const name = document.getElementById("prodName").value.trim();
+  const code = document.getElementById("prodCode").value.trim();
+  const price = Number(document.getElementById("prodPrice").value);
+  const category = document.getElementById("prodCategory").value.trim();
+  const stock = document.getElementById("prodStock").value === "true";
+  const emoji = document.getElementById("prodEmoji").value.trim() || "📦";
+  const customTag = document.getElementById("prodTag").value.trim();
+  const tag = customTag || (stock ? "Available" : "Out of stock");
+  const details = document.getElementById("prodDetails").value.trim();
+
+  if (!name || !code || !category || Number.isNaN(price) || price < 0) {
+    showToast("Please complete all required fields.");
+    return;
+  }
+
+  if (editId) {
+    const idNum = Number(editId);
+    const idx = productsData.findIndex(p => p.id === idNum);
+    if (idx !== -1) {
+      const updated = {
+        ...productsData[idx],
+        name,
+        code,
+        category,
+        price,
+        stock,
+        emoji,
+        tag,
+        details,
+        imageData: pendingImageData,
+        image: pendingImageData ? "" : pendingLegacyImage
+      };
+      productsData[idx] = updated;
+      const cartItem = cart.find(c => c.id === idNum);
+      if (cartItem) {
+        if (!stock) {
+          cart = cart.filter(c => c.id !== idNum);
+        } else {
+          Object.assign(cartItem, { name, price, emoji, imageData: updated.imageData, image: updated.image });
+        }
+        updateCart();
+      }
+      if (persistProducts()) {
+        showToast(`"${name}" updated successfully`);
+      }
+    }
+  } else {
+    const newProduct = {
+      id: Date.now(),
+      name,
+      code,
+      category,
+      price,
+      emoji,
+      tag,
+      stock,
+      details,
+      image: "",
+      imageData: pendingImageData
+    };
+    productsData.unshift(newProduct);
+    if (persistProducts()) {
+      showToast(`"${name}" added to shop`);
+    }
+  }
+
+  resetForm();
+  renderAdminStats();
+  renderAdminList();
+  updateCategorySuggestions();
+  renderFilters();
+  renderProducts();
+}
+
+function startEditProduct(id) {
+  const p = productsData.find(x => x.id === id);
+  if (!p) return;
+
+  document.getElementById("editProductId").value = String(p.id);
+  document.getElementById("prodName").value = p.name;
+  document.getElementById("prodCode").value = p.code;
+  document.getElementById("prodPrice").value = p.price;
+  document.getElementById("prodCategory").value = p.category;
+  document.getElementById("prodStock").value = p.stock ? "true" : "false";
+  document.getElementById("prodEmoji").value = p.emoji || "";
+  document.getElementById("prodTag").value = p.tag || "";
+  document.getElementById("prodDetails").value = p.details || "";
+
+  pendingImageData = p.imageData || "";
+  pendingLegacyImage = p.image || "";
+
+  if (p.imageData) {
+    showUploadPreview(p.imageData);
+  } else {
+    document.getElementById("prodImageFile").value = "";
+    document.getElementById("uploadPreviewImg").src = "";
+    document.getElementById("uploadPreviewWrap").hidden = true;
+    document.getElementById("uploadPlaceholder").hidden = false;
+  }
+
+  document.getElementById("formTitle").textContent = "Edit Product";
+  document.getElementById("formModeBadge").textContent = "Editing";
+  document.getElementById("submitProductBtn").textContent = "✓ Save Changes";
+  document.getElementById("cancelEditBtn").hidden = false;
+
+  document.getElementById("adminFormCard").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function resetForm() {
+  document.getElementById("productForm").reset();
+  document.getElementById("editProductId").value = "";
+  clearUploadedImage();
+  document.getElementById("formTitle").textContent = "Add New Product";
+  document.getElementById("formModeBadge").textContent = "New";
+  document.getElementById("submitProductBtn").textContent = "＋ Add Product to Shop";
+  document.getElementById("cancelEditBtn").hidden = true;
+}
+
+function deleteProduct(id) {
+  const p = productsData.find(x => x.id === id);
+  if (!p) return;
+  if (!confirm(`Delete "${p.name}" from the catalog?`)) return;
+
+  productsData = productsData.filter(x => x.id !== id);
+  cart = cart.filter(c => c.id !== id);
+
+  if (document.getElementById("editProductId").value === String(id)) {
+    resetForm();
+  }
+
+  persistProducts();
+  renderAdminStats();
+  renderAdminList();
+  updateCategorySuggestions();
+  renderFilters();
+  renderProducts();
+  updateCart();
+  showToast(`"${p.name}" deleted`);
+}
+
+function resetCatalog() {
+  if (!confirm("Reset catalog back to the original default products? Custom additions and edits will be cleared.")) return;
+  productsData = defaultProducts.map(p => ({ ...p }));
+  cart = [];
+  persistProducts();
+  resetForm();
+  renderAdminStats();
+  renderAdminList();
+  updateCategorySuggestions();
+  renderFilters();
+  renderProducts();
+  updateCart();
+  showToast("Catalog reset to defaults");
+}
+
+/* ================= CART & WHATSAPP CHECKOUT ================= */
+function addToCart(id) {
+  const p = productsData.find(x => x.id === id);
+  if (!p || !p.stock) return;
+  const item = cart.find(x => x.id === id);
+  if (item) item.qty++;
+  else cart.push({ ...p, qty: 1 });
+  updateCart();
+  showToast(p.name + " added to cart");
+}
+
+function changeQty(id, delta) {
+  const item = cart.find(x => x.id === id);
+  if (!item) return;
+  item.qty += delta;
+  if (item.qty <= 0) cart = cart.filter(x => x.id !== id);
+  updateCart();
+}
+
+function updateCart() {
+  const count = cart.reduce((s, p) => s + p.qty, 0);
+  const total = cart.reduce((s, p) => s + p.price * p.qty, 0);
+  document.getElementById("cartCount").textContent = count;
+  document.getElementById("cartTotal").textContent = money(total);
+  document.getElementById("checkout").disabled = count === 0;
+  document.getElementById("cartItems").innerHTML = cart.length
+    ? cart.map(p => `
+        <div class="cart-item">
+          <div class="cart-emoji">
+            ${p.imageData ? `<img src="${p.imageData}" alt="${escapeHtml(p.name)}">` : escapeHtml(p.emoji || "📦")}
+          </div>
+          <div class="cart-item-info">
+            <strong>${escapeHtml(p.name)}</strong>
+            <small>${money(p.price)} each</small>
+          </div>
+          <div class="qty">
+            <button type="button" onclick="changeQty(${p.id},-1)">−</button>
+            <b>${p.qty}</b>
+            <button type="button" onclick="changeQty(${p.id},1)">+</button>
+          </div>
+        </div>
+      `).join("")
+    : `<div class="empty">Your cart is empty.<br><br>Explore the collection and add a product.</div>`;
+}
+
+function toggleCart(open) {
+  document.getElementById("cartPanel").classList.toggle("open", open);
+}
+
+function validNumber() {
+  return /^\d{10,15}$/.test(WHATSAPP_NUMBER) && !WHATSAPP_NUMBER.includes("X");
+}
+
+function checkout() {
+  if (!cart.length) return;
+  if (!validNumber()) {
+    showToast("Please add your WhatsApp number in the website code.");
+    return;
+  }
+  const total = cart.reduce((s, p) => s + p.price * p.qty, 0);
+  const lines = cart.map(p => `• ${p.name} (${p.code}) × ${p.qty} = ${money(p.price * p.qty)}`).join("\n");
+  const msg = `Hello P Square Electronics! I would like to place an order:\n\n${lines}\n\nTotal: ${money(total)}\n\nPlease confirm availability and delivery details.`;
+  window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
+}
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(window.toastTimer);
+  window.toastTimer = setTimeout(() => t.classList.remove("show"), 2400);
+}
+
+document.getElementById("year").textContent = new Date().getFullYear();
+document.getElementById("contactWhatsApp").addEventListener("click", e => {
+  if (!validNumber()) {
+    e.preventDefault();
+    showToast("Please add your WhatsApp number in the website code.");
+  } else {
+    e.currentTarget.href = `https://wa.me/${WHATSAPP_NUMBER}`;
+  }
+});
+
+initTheme();
+renderFilters();
+renderProducts();
+updateCart();
+</script>
+</body>
+</html>
