@@ -5,17 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" id="themeColorMeta" content="#101827">
 <title>P Square Electronics | Smart Tech, Better Living</title>
-<link rel="icon" type="image/png" href="Logo.jpg">
-<link rel="shortcut icon" type="image/png" href="Logo.jpg">
-<link rel="apple-touch-icon" href="Logo.jpg">
+<link rel="icon" type="image/png" href="Logo.jpg.jpeg">
+<link rel="shortcut icon" type="image/png" href="Logo.jpg.jpeg">
+<link rel="apple-touch-icon" href="Logo.jpg.jpeg">
 <link rel="stylesheet" href="style-v6.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
 <!-- Subtle Ambient Background Blurs -->
 <div class="bg-blurs" aria-hidden="true">
   <span class="blur-orb blur-orb-1"></span>
   <span class="blur-orb blur-orb-2"></span>
-  <span cLogo.jpgass="blur-orb blur-orb-3"></span>
+  <span cLogo.jpg.jpegass="blur-orb blur-orb-3"></span>
 </div>
 
 <div class="topbar">⚡ Your one-stop destination for everyday electronics · Order directly on WhatsApp</div>
@@ -250,8 +251,119 @@
     <div class="cart-items" id="cartItems"></div>
     <div class="cart-bottom">
       <div class="total"><span>Total</span><span id="cartTotal">₹0</span></div>
-      <button class="checkout" id="checkout" type="button" onclick="checkout()" disabled>Order via WhatsApp ↗</button>
-      <p class="hint">Your order details will open in WhatsApp for confirmation.</p>
+      <button class="checkout" id="checkout" type="button" onclick="openCheckoutFromCart()" disabled>Proceed to checkout →</button>
+      <button class="btn-outline full-btn cart-continue" type="button" onclick="toggleCart(false)">Continue shopping</button>
+      <p class="hint">Review delivery details before confirming your WhatsApp order.</p>
+    </div>
+  </div>
+</div>
+
+<!-- Product Details Modal -->
+<div class="shop-modal" id="productDetailsModal" role="dialog" aria-modal="true" aria-labelledby="detailsName" onclick="if(event.target===this)closeProductDetails()">
+  <div class="details-box">
+    <button class="modal-close" type="button" onclick="closeProductDetails()" aria-label="Close product details">✕</button>
+    <div class="details-grid">
+      <div class="details-media" id="detailsMedia"></div>
+      <div class="details-content">
+        <div class="details-category" id="detailsCategory"></div>
+        <h2 id="detailsName"></h2>
+        <div class="details-code" id="detailsCode"></div>
+        <div class="details-price" id="detailsPrice"></div>
+        <div class="details-stock" id="detailsStock"></div>
+        <div class="details-description" id="detailsDescription"></div>
+        <div class="details-quantity">
+          <span>Quantity</span>
+          <div class="qty-control">
+            <button type="button" onclick="changeDetailsQty(-1)" aria-label="Decrease quantity">−</button>
+            <b id="detailsQty">1</b>
+            <button type="button" onclick="changeDetailsQty(1)" aria-label="Increase quantity">+</button>
+          </div>
+        </div>
+        <div class="details-actions">
+          <button class="buy-now" id="detailsBuyNow" type="button" onclick="buyNowFromDetails()">Buy Now</button>
+          <button class="details-add" id="detailsAdd" type="button" onclick="addFromDetails()">Add to Cart</button>
+        </div>
+        <button class="details-back" type="button" onclick="closeProductDetails()">← Back to products</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Checkout Modal -->
+<div class="shop-modal" id="checkoutModal" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle" onclick="if(event.target===this)closeCheckout()">
+  <div class="checkout-box">
+    <button class="modal-close" type="button" onclick="closeCheckout()" aria-label="Close checkout">✕</button>
+    <div class="checkout-head">
+      <div>
+        <div class="kicker">Secure order request</div>
+        <h2 id="checkoutTitle">Delivery details</h2>
+      </div>
+      <span>WhatsApp order confirmation</span>
+    </div>
+    <form id="checkoutForm" novalidate onsubmit="submitCheckout(event)">
+      <div class="checkout-layout">
+        <div class="checkout-fields">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="customerName">Customer name *</label>
+              <input type="text" id="customerName" autocomplete="name" required>
+            </div>
+            <div class="form-group">
+              <label for="customerMobile">Mobile number *</label>
+              <input type="tel" id="customerMobile" inputmode="tel" autocomplete="tel" maxlength="15" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="deliveryAddress">Delivery address / typed location</label>
+            <textarea id="deliveryAddress" rows="4" placeholder="House/building, street, area/locality, city/town, district"></textarea>
+            <small class="field-help">Required when current location is not attached.</small>
+          </div>
+          <div class="form-group">
+            <label for="deliveryPin">PIN code</label>
+            <input type="text" id="deliveryPin" inputmode="numeric" maxlength="6" autocomplete="postal-code">
+            <small class="field-help">Required when current location is not attached.</small>
+          </div>
+          <div class="location-card">
+            <div>
+              <strong>Attach current location</strong>
+              <small>Optional. Location permission is requested only when you click the button.</small>
+            </div>
+            <button type="button" class="location-button" id="useLocationBtn" onclick="useCurrentLocation()">Use My Current Location</button>
+            <div class="location-status" id="locationStatus">No location attached.</div>
+            <div class="location-actions" id="locationActions" hidden>
+              <button type="button" class="btn-outline btn-sm" onclick="useCurrentLocation()">Use location again</button>
+              <button type="button" class="btn-danger-outline btn-sm" onclick="removeCurrentLocation()">Remove location</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="deliveryInstructions">Additional delivery instructions</label>
+            <textarea id="deliveryInstructions" rows="3" placeholder="Landmark, gate details, preferred delivery time, etc."></textarea>
+          </div>
+          <div class="checkout-error" id="checkoutError" hidden></div>
+        </div>
+        <aside class="checkout-summary">
+          <h3>Order items</h3>
+          <div id="checkoutItems"></div>
+          <div class="checkout-total"><span>Total</span><strong id="checkoutTotal">₹0</strong></div>
+          <button class="checkout-submit" type="submit">Review order & confirm →</button>
+          <button class="btn-outline full-btn" type="button" onclick="closeCheckout()">Cancel</button>
+        </aside>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Order Summary Confirmation -->
+<div class="shop-modal" id="orderSummaryModal" role="dialog" aria-modal="true" aria-labelledby="summaryTitle" onclick="if(event.target===this)closeOrderSummary()">
+  <div class="summary-box">
+    <button class="modal-close" type="button" onclick="closeOrderSummary()" aria-label="Close order summary">✕</button>
+    <div class="kicker">Final confirmation</div>
+    <h2 id="summaryTitle">Confirm your order</h2>
+    <p>Review the details below. After confirmation, WhatsApp will open with your order message.</p>
+    <div class="summary-content" id="summaryContent"></div>
+    <div class="summary-actions">
+      <button class="btn-outline" type="button" onclick="closeOrderSummary()">Go back & edit</button>
+      <button class="summary-confirm" type="button" onclick="confirmAndOpenWhatsApp()">Confirm & open WhatsApp</button>
     </div>
   </div>
 </div>
@@ -310,7 +422,10 @@ const STORAGE_KEY = "psquare_products_v1";
 const THEME_KEY = "psquare_theme_v1";
 const ADMIN_AUTH_KEY = "psquare_admin_auth_v1";
 const ADMIN_USER_ID = "svpcreations@webdeva";
-const ADMIN_PASSWORD = "devadeepak";
+const SUPABASE_URL = "https://igydwsdtyrizolilmwpr.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_TQPlm7dMZT-QoSDz_gi6-Q_ykcLRcxL";
+const ADMIN_API_URL = `${SUPABASE_URL}/functions/v1/admin-api`;
+const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
 const defaultProducts = [
   {id:1,name:"Digital Power Audio Player",code:"PL01",category:"Audio Related",price:430,emoji:"🎛️",tag:"Out of stock",stock:false,details:"12V supply · 2 × 40W output",image:"PL01",imageData:""},
@@ -320,12 +435,18 @@ const defaultProducts = [
   {id:6,name:"Bluetooth Audio Receiver PCB",code:"6001",category:"Audio Related",price:35,emoji:"📶",tag:"Out of stock",stock:false,details:"Bluetooth audio receiver circuit board",image:"BLUETOOTH_PCB",imageData:""}
 ];
 
-let productsData = loadProducts();
+let productsData = defaultProducts.map(p => ({ ...p }));
 let cart = [];
 let activeCategory = "All";
 let currentView = "shop";
 let pendingImageData = "";
 let pendingLegacyImage = "";
+let pendingImageCleared = false;
+let detailsProductId = null;
+let detailsQty = 1;
+let checkoutItems = [];
+let locationData = null;
+let pendingOrderData = null;
 
 const money = n => "₹" + Number(n || 0).toLocaleString("en-IN");
 
@@ -339,15 +460,6 @@ function escapeHtml(str) {
 }
 
 function loadProducts() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed)) return parsed;
-    }
-  } catch (e) {
-    console.warn("Could not load saved products:", e);
-  }
   return defaultProducts.map(p => ({ ...p }));
 }
 
@@ -359,6 +471,35 @@ function persistProducts() {
     showToast("Storage limit reached. Try a smaller image.");
     return false;
   }
+}
+
+async function loadSharedProducts() {
+  const { data, error } = await supabaseClient
+    .from("psquare_products")
+    .select("*")
+    .order("id", { ascending: true });
+  if (error) throw error;
+  productsData = (data || []).map(p => ({
+    id: p.id,
+    name: p.name,
+    code: p.code,
+    category: p.category,
+    price: Number(p.price),
+    emoji: p.emoji,
+    tag: p.tag,
+    stock: p.stock,
+    details: p.details,
+    image: p.image,
+    imageData: p.image_data || "",
+    imageUrl: p.image_url || ""
+  }));
+  renderFilters();
+  renderProducts();
+  if (!document.getElementById("adminView").hidden) {
+    renderAdminStats();
+    renderAdminList();
+  }
+  return productsData;
 }
 
 /* ================= THEME LOGIC (LIGHT / DARK) ================= */
@@ -385,7 +526,7 @@ function toggleTheme() {
 /* ================= ADMIN AUTHENTICATION ================= */
 function isAdminLoggedIn() {
   try {
-    return sessionStorage.getItem(ADMIN_AUTH_KEY) === "true";
+    return Boolean(sessionStorage.getItem(ADMIN_AUTH_KEY));
   } catch (e) {
     return window.__adminAuthed === true;
   }
@@ -394,8 +535,7 @@ function isAdminLoggedIn() {
 function setAdminLoggedIn(state) {
   window.__adminAuthed = state;
   try {
-    if (state) sessionStorage.setItem(ADMIN_AUTH_KEY, "true");
-    else sessionStorage.removeItem(ADMIN_AUTH_KEY);
+    if (!state) sessionStorage.removeItem(ADMIN_AUTH_KEY);
   } catch (e) {}
 }
 
@@ -429,19 +569,28 @@ function togglePasswordVisibility() {
   btn.textContent = isHidden ? "🙈" : "👁";
 }
 
-function submitAdminLogin(event) {
+async function submitAdminLogin(event) {
   event.preventDefault();
   const userId = document.getElementById("adminUserId").value.trim();
   const password = document.getElementById("adminPassword").value;
   const errBox = document.getElementById("authError");
   const card = document.getElementById("authCard");
 
-  if (userId === ADMIN_USER_ID && password === ADMIN_PASSWORD) {
+  try {
+    const response = await fetch(ADMIN_API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "login", username: userId, password })
+    });
+    const result = await response.json();
+    if (!response.ok || !result.token) throw new Error(result.error || "Invalid credentials");
+    sessionStorage.setItem(ADMIN_AUTH_KEY, result.token);
+    window.__adminAuthed = true;
     setAdminLoggedIn(true);
     closeAdminLogin();
     switchView("admin");
     showToast("Admin access granted");
-  } else {
+  } catch (error) {
     errBox.hidden = false;
     card.classList.remove("shake");
     void card.offsetWidth;
@@ -521,17 +670,21 @@ function setCategory(c) {
 function buildProductMediaHtml(p) {
   const safeName = escapeHtml(p.name);
   const safeEmoji = escapeHtml(p.emoji || "📦");
+  if (p.imageUrl || p.image_url) {
+    const imageUrl = escapeHtml(p.imageUrl || p.image_url);
+    return `<img class="catalog-image" src="${imageUrl}" alt="${safeName}" title="View product details" onclick="event.stopPropagation();openProductDetails(${p.id})">`;
+  }
   if (p.imageData) {
-    return `<img class="catalog-image" src="${p.imageData}" alt="${safeName}" title="Click to preview image" onclick="previewProductById(${p.id})">`;
+    return `<img class="catalog-image" src="${p.imageData}" alt="${safeName}" title="View product details" onclick="event.stopPropagation();openProductDetails(${p.id})">`;
   }
   if (p.image) {
     const safeImg = escapeHtml(p.image);
     return `
-      <img class="catalog-image" src="product_img/${safeImg}.jpg" data-base="product_img/${safeImg}" data-try="0" alt="${safeName}" title="Click to preview image" onclick="previewProductById(${p.id}, this)" onerror="tryNextImage(this)">
-      <span class="image-fallback" role="button" tabindex="0" title="Preview ${safeName}" onclick="previewProductById(${p.id})" onkeydown="if(event.key==='Enter'||event.key===' '){previewProductById(${p.id})}">${safeEmoji}</span>
+      <img class="catalog-image" src="product_img/${safeImg}.jpg" data-base="product_img/${safeImg}" data-try="0" alt="${safeName}" title="View product details" onclick="event.stopPropagation();openProductDetails(${p.id})" onerror="tryNextImage(this)">
+      <span class="image-fallback" role="button" tabindex="0" title="View ${safeName}" onclick="event.stopPropagation();openProductDetails(${p.id})" onkeydown="if(event.key==='Enter'||event.key===' '){openProductDetails(${p.id})}">${safeEmoji}</span>
     `;
   }
-  return `<span class="image-fallback" style="display:block" role="button" tabindex="0" title="Preview ${safeName}" onclick="previewProductById(${p.id})" onkeydown="if(event.key==='Enter'||event.key===' '){previewProductById(${p.id})}">${safeEmoji}</span>`;
+  return `<span class="image-fallback" style="display:block" role="button" tabindex="0" title="View ${safeName}" onclick="event.stopPropagation();openProductDetails(${p.id})" onkeydown="if(event.key==='Enter'||event.key===' '){openProductDetails(${p.id})}">${safeEmoji}</span>`;
 }
 
 function renderProducts() {
@@ -546,7 +699,7 @@ function renderProducts() {
     ? list.map(p => {
         const badgeText = p.tag || (p.stock ? "Available" : "Out of stock");
         return `
-          <article class="product">
+          <article class="product" onclick="openProductDetails(${p.id})">
             <div class="product-img">
               <span class="pill ${p.stock ? "in-stock" : "out-stock"}">${escapeHtml(badgeText)}</span>
               ${buildProductMediaHtml(p)}
@@ -557,7 +710,7 @@ function renderProducts() {
               <div class="desc">${escapeHtml(p.details)}</div>
               <div class="price-row">
                 <span class="price">${money(p.price)}</span>
-                <button type="button" class="add" ${p.stock ? `onclick="addToCart(${p.id})"` : "disabled"}>${p.stock ? "＋ Add" : "Out of stock"}</button>
+                <button type="button" class="add" ${p.stock ? `onclick="event.stopPropagation();addToCart(${p.id})"` : "disabled"}>${p.stock ? "＋ Add" : "Out of stock"}</button>
               </div>
             </div>
           </article>`;
@@ -577,6 +730,68 @@ function tryNextImage(img) {
   }
 }
 
+function getProductMediaSource(p) {
+    if (p.imageUrl || p.image_url) return p.imageUrl || p.image_url;
+    if (p.imageData) return p.imageData;
+    if (p.image) return `product_img/${p.image}.jpg`;
+    return "";
+}
+
+  function openProductDetails(id) {
+    const p = productsData.find(x => x.id === id);
+    if (!p) return;
+    detailsProductId = id;
+    detailsQty = 1;
+    const src = getProductMediaSource(p);
+    const safeName = escapeHtml(p.name);
+    const safeEmoji = escapeHtml(p.emoji || "📦");
+    document.getElementById("detailsMedia").innerHTML = src
+      ? `<img src="${escapeHtml(src)}" alt="${safeName}" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><span class="details-fallback" hidden>${safeEmoji}</span>`
+      : `<span class="details-fallback">${safeEmoji}</span>`;
+    document.getElementById("detailsCategory").textContent = p.category || "Uncategorized";
+    document.getElementById("detailsName").textContent = p.name;
+    document.getElementById("detailsCode").textContent = `Product code: ${p.code || "-"}`;
+    document.getElementById("detailsPrice").textContent = money(p.price);
+    document.getElementById("detailsStock").textContent = p.tag
+      ? `${p.tag} · ${p.stock ? "In stock" : "Out of stock"}`
+      : (p.stock ? "In stock" : "Out of stock");
+    document.getElementById("detailsStock").className = `details-stock ${p.stock ? "in" : "out"}`;
+    document.getElementById("detailsDescription").textContent = p.details || "No additional description available.";
+    document.getElementById("detailsQty").textContent = detailsQty;
+    document.getElementById("detailsBuyNow").disabled = !p.stock;
+    document.getElementById("detailsAdd").disabled = !p.stock;
+    document.getElementById("productDetailsModal").classList.add("open");
+    syncBodyLock();
+}
+
+  function closeProductDetails() {
+    document.getElementById("productDetailsModal").classList.remove("open");
+    syncBodyLock();
+}
+
+  function changeDetailsQty(delta) {
+    detailsQty = Math.max(1, Math.min(99, detailsQty + delta));
+    document.getElementById("detailsQty").textContent = detailsQty;
+}
+
+  function addFromDetails() {
+    const p = productsData.find(x => x.id === detailsProductId);
+    if (!p || !p.stock) return;
+    const item = cart.find(x => x.id === p.id);
+    if (item) item.qty += detailsQty;
+    else cart.push({ ...p, qty: detailsQty });
+    updateCart();
+    showToast(`${detailsQty} × ${p.name} added to cart`);
+}
+
+  function buyNowFromDetails() {
+    const p = productsData.find(x => x.id === detailsProductId);
+    if (!p || !p.stock) return;
+    checkoutItems = [{ ...p, qty: detailsQty }];
+    closeProductDetails();
+    openCheckout();
+}
+
 /* ================= IMAGE PREVIEW LIGHTBOX ================= */
 function previewProductById(id, imgEl) {
   const p = productsData.find(x => x.id === id);
@@ -585,7 +800,7 @@ function previewProductById(id, imgEl) {
   const preview = document.getElementById("previewImage");
   const fallback = document.getElementById("previewEmoji");
 
-  const src = p.imageData || (imgEl && imgEl.style.display !== "none" ? imgEl.src : "");
+  const src = p.imageUrl || p.image_url || p.imageData || (imgEl && imgEl.style.display !== "none" ? imgEl.src : "");
   if (src) {
     fallback.hidden = true;
     preview.style.display = "block";
@@ -648,7 +863,9 @@ function renderAdminList() {
   }
 
   container.innerHTML = filtered.map(p => {
-    const thumbHtml = p.imageData
+    const thumbHtml = (p.imageUrl || p.image_url)
+      ? `<img src="${escapeHtml(p.imageUrl || p.image_url)}" alt="${escapeHtml(p.name)}">`
+      : p.imageData
       ? `<img src="${p.imageData}" alt="${escapeHtml(p.name)}">`
       : p.image
         ? `<img src="product_img/${escapeHtml(p.image)}.jpg" data-base="product_img/${escapeHtml(p.image)}" data-try="0" alt="${escapeHtml(p.name)}" onerror="tryNextImage(this)"><span class="admin-thumb-fallback" style="display:none">${escapeHtml(p.emoji || "📦")}</span>`
@@ -710,6 +927,7 @@ function processImageFile(file) {
       const outputType = file.type === "image/png" ? "image/png" : "image/jpeg";
       pendingImageData = canvas.toDataURL(outputType, 0.84);
       pendingLegacyImage = "";
+      pendingImageCleared = false;
       showUploadPreview(pendingImageData);
     };
     img.onerror = () => showToast("Could not read the selected image.");
@@ -727,6 +945,7 @@ function showUploadPreview(src) {
 function clearUploadedImage() {
   pendingImageData = "";
   pendingLegacyImage = "";
+  pendingImageCleared = true;
   document.getElementById("prodImageFile").value = "";
   document.getElementById("uploadPreviewImg").src = "";
   document.getElementById("uploadPreviewWrap").hidden = true;
@@ -755,8 +974,23 @@ function clearUploadedImage() {
   });
 })();
 
-function saveProduct(event) {
+async function adminApi(body) {
+  const token = sessionStorage.getItem(ADMIN_AUTH_KEY);
+  const response = await fetch(ADMIN_API_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token || ""}` },
+    body: JSON.stringify(body)
+  });
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error || "Admin operation failed");
+  return result;
+}
+
+async function saveProduct(event) {
   event.preventDefault();
+  const submitButton = document.getElementById("submitProductBtn");
+  if (submitButton.disabled) return;
+  submitButton.disabled = true;
   const editId = document.getElementById("editProductId").value;
   const name = document.getElementById("prodName").value.trim();
   const code = document.getElementById("prodCode").value.trim();
@@ -773,55 +1007,34 @@ function saveProduct(event) {
     return;
   }
 
-  if (editId) {
-    const idNum = Number(editId);
-    const idx = productsData.findIndex(p => p.id === idNum);
-    if (idx !== -1) {
-      const updated = {
-        ...productsData[idx],
-        name,
-        code,
-        category,
-        price,
-        stock,
-        emoji,
-        tag,
-        details,
-        imageData: pendingImageData,
-        image: pendingImageData ? "" : pendingLegacyImage
-      };
-      productsData[idx] = updated;
-      const cartItem = cart.find(c => c.id === idNum);
-      if (cartItem) {
-        if (!stock) {
-          cart = cart.filter(c => c.id !== idNum);
-        } else {
-          Object.assign(cartItem, { name, price, emoji, imageData: updated.imageData, image: updated.image });
-        }
-        updateCart();
-      }
-      if (persistProducts()) {
-        showToast(`"${name}" updated successfully`);
+  try {
+    let imageUrl = null;
+    let legacyImage = pendingLegacyImage || null;
+    if (editId) {
+      const existing = productsData.find(p => Number(p.id) === Number(editId));
+      if (!pendingImageCleared && pendingImageData === "" && existing) {
+        imageUrl = existing.imageUrl || existing.image_url || null;
+        legacyImage = existing.image || pendingLegacyImage || null;
       }
     }
-  } else {
-    const newProduct = {
-      id: Date.now(),
-      name,
-      code,
-      category,
-      price,
-      emoji,
-      tag,
-      stock,
-      details,
-      image: "",
-      imageData: pendingImageData
-    };
-    productsData.unshift(newProduct);
-    if (persistProducts()) {
-      showToast(`"${name}" added to shop`);
+    if (pendingImageData.startsWith("data:image/")) {
+      const uploaded = await adminApi({ action: "upload", image: pendingImageData });
+      imageUrl = uploaded.url;
+      legacyImage = null;
+    } else if (pendingImageCleared) {
+      imageUrl = null;
+      legacyImage = null;
     }
+    await adminApi({
+      action: "upsert",
+      product: { id: editId ? Number(editId) : null, name, code, category, price, stock, emoji, tag, details, image: legacyImage, image_url: imageUrl }
+    });
+    await loadSharedProducts();
+    showToast(editId ? `"${name}" updated successfully` : `"${name}" added to shop`);
+  } catch (error) {
+    showToast(error.message || "Could not save product");
+  } finally {
+    submitButton.disabled = false;
   }
 
   resetForm();
@@ -848,8 +1061,11 @@ function startEditProduct(id) {
 
   pendingImageData = p.imageData || "";
   pendingLegacyImage = p.image || "";
+  pendingImageCleared = false;
 
-  if (p.imageData) {
+  if (p.imageUrl || p.image_url) {
+    showUploadPreview(p.imageUrl || p.image_url);
+  } else if (p.imageData) {
     showUploadPreview(p.imageData);
   } else {
     document.getElementById("prodImageFile").value = "";
@@ -869,48 +1085,57 @@ function startEditProduct(id) {
 function resetForm() {
   document.getElementById("productForm").reset();
   document.getElementById("editProductId").value = "";
+  pendingImageCleared = false;
   clearUploadedImage();
+  pendingImageCleared = false;
   document.getElementById("formTitle").textContent = "Add New Product";
   document.getElementById("formModeBadge").textContent = "New";
   document.getElementById("submitProductBtn").textContent = "＋ Add Product to Shop";
   document.getElementById("cancelEditBtn").hidden = true;
 }
 
-function deleteProduct(id) {
+async function deleteProduct(id) {
   const p = productsData.find(x => x.id === id);
   if (!p) return;
   if (!confirm(`Delete "${p.name}" from the catalog?`)) return;
 
-  productsData = productsData.filter(x => x.id !== id);
-  cart = cart.filter(c => c.id !== id);
-
-  if (document.getElementById("editProductId").value === String(id)) {
-    resetForm();
+  try {
+    await adminApi({ action: "delete", id });
+    await loadSharedProducts();
+    cart = cart.filter(c => c.id !== id);
+    if (document.getElementById("editProductId").value === String(id)) resetForm();
+    renderAdminStats();
+    renderAdminList();
+    updateCategorySuggestions();
+    renderFilters();
+    renderProducts();
+    updateCart();
+    showToast(`"${p.name}" deleted`);
+  } catch (error) {
+    showToast(error.message || "Could not delete product");
   }
-
-  persistProducts();
-  renderAdminStats();
-  renderAdminList();
-  updateCategorySuggestions();
-  renderFilters();
-  renderProducts();
-  updateCart();
-  showToast(`"${p.name}" deleted`);
 }
 
-function resetCatalog() {
+async function resetCatalog() {
   if (!confirm("Reset catalog back to the original default products? Custom additions and edits will be cleared.")) return;
-  productsData = defaultProducts.map(p => ({ ...p }));
-  cart = [];
-  persistProducts();
-  resetForm();
-  renderAdminStats();
-  renderAdminList();
-  updateCategorySuggestions();
-  renderFilters();
-  renderProducts();
-  updateCart();
-  showToast("Catalog reset to defaults");
+  try {
+    for (const product of [...productsData]) await adminApi({ action: "delete", id: product.id });
+    for (const product of defaultProducts) {
+      await adminApi({ action: "upsert", product: { id: product.id, name: product.name, code: product.code, category: product.category, price: product.price, emoji: product.emoji, tag: product.tag, stock: product.stock, details: product.details, image: product.image, image_url: null } });
+    }
+    await loadSharedProducts();
+    cart = [];
+    resetForm();
+    renderAdminStats();
+    renderAdminList();
+    updateCategorySuggestions();
+    renderFilters();
+    renderProducts();
+    updateCart();
+    showToast("Catalog reset to defaults");
+  } catch (error) {
+    showToast(error.message || "Could not reset catalog");
+  }
 }
 
 /* ================= CART & WHATSAPP CHECKOUT ================= */
@@ -942,17 +1167,19 @@ function updateCart() {
     ? cart.map(p => `
         <div class="cart-item">
           <div class="cart-emoji">
-            ${p.imageData ? `<img src="${p.imageData}" alt="${escapeHtml(p.name)}">` : escapeHtml(p.emoji || "📦")}
+            ${getProductMediaSource(p) ? `<img src="${escapeHtml(getProductMediaSource(p))}" alt="${escapeHtml(p.name)}" onerror="this.style.display='none';this.nextElementSibling.hidden=false"><span hidden>${escapeHtml(p.emoji || "📦")}</span>` : escapeHtml(p.emoji || "📦")}
           </div>
           <div class="cart-item-info">
             <strong>${escapeHtml(p.name)}</strong>
-            <small>${money(p.price)} each</small>
+            <small>${escapeHtml(p.code)} · ${money(p.price)} each</small>
+            <b class="cart-item-subtotal">Subtotal: ${money(p.price * p.qty)}</b>
           </div>
           <div class="qty">
             <button type="button" onclick="changeQty(${p.id},-1)">−</button>
             <b>${p.qty}</b>
             <button type="button" onclick="changeQty(${p.id},1)">+</button>
           </div>
+          <button type="button" class="cart-remove" onclick="removeFromCart(${p.id})" aria-label="Remove ${escapeHtml(p.name)}">Remove</button>
         </div>
       `).join("")
     : `<div class="empty">Your cart is empty.<br><br>Explore the collection and add a product.</div>`;
@@ -962,20 +1189,196 @@ function toggleCart(open) {
   document.getElementById("cartPanel").classList.toggle("open", open);
 }
 
+function removeFromCart(id) {
+  cart = cart.filter(p => p.id !== id);
+  updateCart();
+  showToast("Product removed from cart");
+}
+
 function validNumber() {
   return /^\d{10,15}$/.test(WHATSAPP_NUMBER) && !WHATSAPP_NUMBER.includes("X");
 }
 
-function checkout() {
+function openCheckoutFromCart() {
   if (!cart.length) return;
+  checkoutItems = cart.map(p => ({ ...p }));
+  openCheckout();
+}
+
+function openCheckout() {
+  document.getElementById("checkoutForm").reset();
+  removeCurrentLocation();
+  document.getElementById("checkoutError").hidden = true;
+  document.getElementById("checkoutError").textContent = "";
+  renderCheckoutItems();
+  document.getElementById("checkoutModal").classList.add("open");
+  syncBodyLock();
+}
+
+function closeCheckout() {
+  document.getElementById("checkoutModal").classList.remove("open");
+  document.getElementById("orderSummaryModal").classList.remove("open");
+  syncBodyLock();
+}
+
+function renderCheckoutItems() {
+  const container = document.getElementById("checkoutItems");
+  container.innerHTML = checkoutItems.length
+    ? checkoutItems.map(p => `
+        <div class="checkout-item">
+          <div>
+            <strong>${escapeHtml(p.name)}</strong>
+            <small>${escapeHtml(p.code)} · ${money(p.price)} each</small>
+          </div>
+          <div class="checkout-item-actions">
+            <div class="qty-control compact">
+              <button type="button" onclick="changeCheckoutQty(${p.id},-1)" aria-label="Decrease quantity">−</button>
+              <b>${p.qty}</b>
+              <button type="button" onclick="changeCheckoutQty(${p.id},1)" aria-label="Increase quantity">+</button>
+            </div>
+            <strong>${money(p.price * p.qty)}</strong>
+          </div>
+        </div>`).join("")
+    : `<div class="empty">No products selected.</div>`;
+  const total = checkoutItems.reduce((sum, p) => sum + p.price * p.qty, 0);
+  document.getElementById("checkoutTotal").textContent = money(total);
+}
+
+function changeCheckoutQty(id, delta) {
+  const item = checkoutItems.find(p => p.id === id);
+  if (!item) return;
+  item.qty = Math.max(1, Math.min(99, item.qty + delta));
+  renderCheckoutItems();
+}
+
+function useCurrentLocation() {
+  const status = document.getElementById("locationStatus");
+  const actions = document.getElementById("locationActions");
+  if (!navigator.geolocation) {
+    status.textContent = "Current location is unavailable. Please enter the address manually.";
+    locationData = null;
+    actions.hidden = true;
+    return;
+  }
+  status.textContent = "Requesting your current location…";
+  navigator.geolocation.getCurrentPosition(position => {
+    locationData = {
+      latitude: position.coords.latitude,
+      longitude: position.coords.longitude,
+      accuracy: position.coords.accuracy
+    };
+    const mapsUrl = `https://www.google.com/maps?q=${locationData.latitude},${locationData.longitude}`;
+    status.innerHTML = `Location attached: ${locationData.latitude.toFixed(6)}, ${locationData.longitude.toFixed(6)} · <a href="${mapsUrl}" target="_blank" rel="noopener">Open in Google Maps</a>`;
+    actions.hidden = false;
+    document.getElementById("useLocationBtn").textContent = "Use My Current Location Again";
+    showToast("Current location attached");
+  }, error => {
+    locationData = null;
+    actions.hidden = true;
+    const denied = error.code === error.PERMISSION_DENIED;
+    status.textContent = denied
+      ? "Location permission denied. Please enter the delivery address manually."
+      : "Location unavailable. Please enter the delivery address manually.";
+  }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 300000 });
+}
+
+function removeCurrentLocation() {
+  locationData = null;
+  document.getElementById("locationStatus").textContent = "No location attached.";
+  document.getElementById("locationActions").hidden = true;
+  document.getElementById("useLocationBtn").textContent = "Use My Current Location";
+}
+
+function submitCheckout(event) {
+  event.preventDefault();
+  const name = document.getElementById("customerName").value.trim();
+  const mobile = document.getElementById("customerMobile").value.trim();
+  const address = document.getElementById("deliveryAddress").value.trim();
+  const pin = document.getElementById("deliveryPin").value.trim();
+  const instructions = document.getElementById("deliveryInstructions").value.trim();
+  const errorBox = document.getElementById("checkoutError");
+  let error = "";
+  if (!name) error = "Please enter the customer name.";
+  else if (!/^\d{10,15}$/.test(mobile)) error = "Please enter a valid mobile number with 10–15 digits.";
+  else if (!locationData && !address) error = "Please enter the delivery address or attach your current location.";
+  else if (!locationData && !/^\d{6}$/.test(pin)) error = "Please enter a valid 6-digit PIN code.";
+  else if (!checkoutItems.length) error = "Please select at least one product.";
+  if (error) {
+    errorBox.textContent = error;
+    errorBox.hidden = false;
+    return;
+  }
+  errorBox.hidden = true;
+  pendingOrderData = {
+    name,
+    mobile,
+    address,
+    pin,
+    instructions,
+    location: locationData ? { ...locationData } : null,
+    items: checkoutItems.map(p => ({ ...p })),
+    total: checkoutItems.reduce((sum, p) => sum + p.price * p.qty, 0)
+  };
+  renderOrderSummary();
+  document.getElementById("orderSummaryModal").classList.add("open");
+  syncBodyLock();
+}
+
+function renderOrderSummary() {
+  const order = pendingOrderData;
+  if (!order) return;
+  const mapsUrl = order.location
+    ? `https://www.google.com/maps?q=${order.location.latitude},${order.location.longitude}`
+    : "";
+  document.getElementById("summaryContent").innerHTML = `
+    <div class="summary-section"><strong>Customer</strong><span>${escapeHtml(order.name)} · ${escapeHtml(order.mobile)}</span></div>
+    <div class="summary-section"><strong>Items</strong>${order.items.map(p => `<span>${escapeHtml(p.name)} (${escapeHtml(p.code)}) × ${p.qty} · ${money(p.price)} each · ${money(p.price * p.qty)}</span>`).join("")}</div>
+    <div class="summary-section"><strong>Delivery address</strong><span>${order.address ? escapeHtml(order.address) : "Using attached current location"}</span>${order.pin ? `<span>PIN code: ${escapeHtml(order.pin)}</span>` : ""}</div>
+    ${order.location ? `<div class="summary-section"><strong>Attached location</strong><span>GPS: ${order.location.latitude.toFixed(6)}, ${order.location.longitude.toFixed(6)}</span><a href="${mapsUrl}" target="_blank" rel="noopener">Open Google Maps location</a></div>` : ""}
+    ${order.instructions ? `<div class="summary-section"><strong>Instructions</strong><span>${escapeHtml(order.instructions)}</span></div>` : ""}
+    <div class="summary-total"><span>Order total</span><strong>${money(order.total)}</strong></div>`;
+}
+
+function closeOrderSummary() {
+  document.getElementById("orderSummaryModal").classList.remove("open");
+  syncBodyLock();
+}
+
+function buildWhatsAppMessage(order) {
+  const lines = order.items.map(p =>
+    `• ${p.name} (${p.code}) × ${p.qty} · ${money(p.price)} each = ${money(p.price * p.qty)}`
+  ).join("\n");
+  const address = order.address || "Using attached current location";
+  const mapsUrl = order.location
+    ? `https://www.google.com/maps?q=${order.location.latitude},${order.location.longitude}`
+    : "";
+  return `Hello P Square Electronics! I would like to place an order:\n\n` +
+    `Customer name: ${order.name}\nMobile number: ${order.mobile}\n\n` +
+    `${lines}\n\nTotal: ${money(order.total)}\n\n` +
+    `Delivery address:\n${address}\n` +
+    (order.pin ? `PIN code: ${order.pin}\n` : "") +
+    (order.location ? `\nGPS coordinates: ${order.location.latitude.toFixed(6)}, ${order.location.longitude.toFixed(6)}\nGoogle Maps location: ${mapsUrl}\n` : "") +
+    (order.instructions ? `\nAdditional delivery instructions:\n${order.instructions}\n` : "") +
+    `\nPlease confirm availability and delivery details.`;
+}
+
+function confirmAndOpenWhatsApp() {
+  if (!pendingOrderData) return;
   if (!validNumber()) {
     showToast("Please add your WhatsApp number in the website code.");
     return;
   }
-  const total = cart.reduce((s, p) => s + p.price * p.qty, 0);
-  const lines = cart.map(p => `• ${p.name} (${p.code}) × ${p.qty} = ${money(p.price * p.qty)}`).join("\n");
-  const msg = `Hello P Square Electronics! I would like to place an order:\n\n${lines}\n\nTotal: ${money(total)}\n\nPlease confirm availability and delivery details.`;
-  window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
+  const message = buildWhatsAppMessage(pendingOrderData);
+  window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`, "_blank", "noopener");
+  closeOrderSummary();
+  closeCheckout();
+  pendingOrderData = null;
+}
+
+function syncBodyLock() {
+  const locked = ["productDetailsModal", "checkoutModal", "orderSummaryModal", "imagePreview", "adminAuthModal"]
+    .some(id => document.getElementById(id)?.classList.contains("open"));
+  document.body.classList.toggle("preview-open", locked);
 }
 
 function showToast(msg) {
@@ -1000,6 +1403,10 @@ initTheme();
 renderFilters();
 renderProducts();
 updateCart();
+loadSharedProducts().catch(error => {
+  console.error("Could not load shared products:", error);
+  showToast("Could not load shared products. Check the Supabase configuration.");
+});
 </script>
 </body>
 </html>
